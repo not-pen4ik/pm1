@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ПМ1 — Подготовка к экзамену</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Unbounded:wght@400;700;900&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a40;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --green: #39d98a;
+    --red: #ff4d6d;
+    --yellow: #ffd166;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(108,99,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(108,99,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow-orb {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(108,99,255,0.12) 0%, transparent 70%);
+    top: -200px;
+    right: -200px;
+    pointer-events: none;
+    z-index: 0;
+    animation: drift 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift {
+    from { transform: translate(0,0); }
+    to { transform: translate(-60px, 80px); }
+  }
+
+  .screen {
+    position: relative;
+    z-index: 1;
+    display: none;
+    min-height: 100vh;
+  }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ========== START SCREEN ========== */
+  #startScreen {
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+  }
+
+  .logo-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 28px;
+    text-transform: uppercase;
+  }
+
+  .main-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(32px, 7vw, 60px);
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    max-width: 440px;
+    margin: 0 auto 48px;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 28px;
+    min-width: 120px;
+  }
+
+  .stat-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  .mode-section { margin-bottom: 36px; }
+
+  .mode-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  .mode-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .mode-btn:hover { border-color: var(--accent); background: var(--surface2); }
+  .mode-btn.selected { border-color: var(--accent); background: rgba(108,99,255,0.12); }
+  .mode-btn .mode-icon { font-size: 22px; display: block; margin-bottom: 6px; }
+
+  .start-btn {
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    padding: 18px 48px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.25s;
+    box-shadow: 0 8px 32px rgba(108,99,255,0.35);
+  }
+
+  .start-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px rgba(108,99,255,0.45);
+  }
+
+  .start-btn:active { transform: translateY(0); }
+
+  /* ========== QUIZ SCREEN ========== */
+  #quizScreen { padding: 0; }
+
+  .quiz-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(10px);
+  }
+
+  .q-counter {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .progress-wrap {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 100px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .timer-display {
+    font-size: 13px;
+    color: var(--yellow);
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .timer-display.danger { color: var(--red); animation: pulse 1s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .quiz-body {
+    padding: 28px 20px;
+    max-width: 700px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .q-number-tag {
+    display: inline-block;
+    background: rgba(108,99,255,0.15);
+    border: 1px solid rgba(108,99,255,0.3);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+  }
+
+  .q-text {
+    font-size: clamp(15px, 3vw, 18px);
+    line-height: 1.65;
+    color: var(--text);
+    margin-bottom: 28px;
+    font-weight: 400;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .option-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: all 0.18s;
+    text-align: left;
+    width: 100%;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--surface2);
+    transform: translateX(4px);
+  }
+
+  .option-btn.correct {
+    border-color: var(--green);
+    background: rgba(57,217,138,0.12);
+    color: var(--green);
+  }
+
+  .option-btn.wrong {
+    border-color: var(--red);
+    background: rgba(255,77,109,0.1);
+    color: var(--red);
+  }
+
+  .option-btn:disabled { cursor: default; transform: none; }
+
+  .opt-letter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    transition: all 0.18s;
+  }
+
+  .option-btn.correct .opt-letter { background: var(--green); border-color: var(--green); color: #0a0a0f; }
+  .option-btn.wrong .opt-letter { background: var(--red); border-color: var(--red); color: white; }
+
+  .feedback-box {
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: none;
+    font-size: 13px;
+    line-height: 1.6;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .feedback-box.correct {
+    display: block;
+    background: rgba(57,217,138,0.1);
+    border: 1px solid rgba(57,217,138,0.3);
+    color: var(--green);
+  }
+
+  .feedback-box.wrong {
+    display: block;
+    background: rgba(255,77,109,0.1);
+    border: 1px solid rgba(255,77,109,0.3);
+    color: var(--red);
+  }
+
+  .next-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    padding: 16px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+    display: none;
+  }
+
+  .next-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+  .next-btn.visible { display: block; animation: slideUp 0.3s ease; }
+
+  /* ========== RESULT SCREEN ========== */
+  #resultScreen {
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+  }
+
+  .result-emoji {
+    font-size: 72px;
+    margin-bottom: 20px;
+    animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+
+  @keyframes bounceIn {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .result-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(24px, 5vw, 40px);
+    font-weight: 900;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #fff, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .score-big {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(48px, 12vw, 90px);
+    font-weight: 900;
+    line-height: 1;
+    margin: 24px 0;
+  }
+
+  .score-big span { color: var(--accent); }
+
+  .score-percent {
+    font-size: 18px;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    max-width: 440px;
+    margin: 0 auto 40px;
+  }
+
+  .r-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 8px;
+  }
+
+  .r-stat-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .r-stat-num.g { color: var(--green); }
+  .r-stat-num.r { color: var(--red); }
+  .r-stat-num.y { color: var(--yellow); }
+
+  .r-stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .grade-badge {
+    display: inline-block;
+    padding: 10px 32px;
+    border-radius: 100px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 40px;
+    letter-spacing: 1px;
+  }
+
+  .grade-5 { background: rgba(57,217,138,0.15); border: 2px solid var(--green); color: var(--green); }
+  .grade-4 { background: rgba(108,99,255,0.15); border: 2px solid var(--accent); color: var(--accent); }
+  .grade-3 { background: rgba(255,209,102,0.15); border: 2px solid var(--yellow); color: var(--yellow); }
+  .grade-2 { background: rgba(255,77,109,0.15); border: 2px solid var(--red); color: var(--red); }
+
+  .result-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn-restart {
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    padding: 16px 32px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+
+  .btn-restart:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108,99,255,0.4); }
+
+  .btn-review {
+    background: var(--surface);
+    color: var(--text);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 32px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+
+  .btn-review:hover { border-color: var(--accent); }
+
+  /* ========== REVIEW SCREEN ========== */
+  #reviewScreen { padding: 0; }
+
+  .review-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .back-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    transition: all 0.18s;
+  }
+
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .review-body { padding: 20px; max-width: 700px; margin: 0 auto; }
+
+  .review-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    border-left: 4px solid var(--border);
+  }
+
+  .review-item.fail { border-left-color: var(--red); }
+
+  .review-q { font-size: 13px; line-height: 1.6; margin-bottom: 12px; }
+  .review-your { font-size: 12px; color: var(--red); margin-bottom: 6px; }
+  .review-correct { font-size: 12px; color: var(--green); }
+  .review-badge {
+    float: right;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 100px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .review-badge.fail { background: rgba(255,77,109,0.15); color: var(--red); }
+
+  @media (max-width: 480px) {
+    .quiz-body { padding: 20px 14px; }
+    .option-btn { padding: 14px 14px; font-size: 13px; }
+    .result-stats { grid-template-columns: 1fr 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="glow-orb"></div>
+
+<!-- START SCREEN -->
+<div id="startScreen" class="screen active">
+  <div class="logo-badge">ПМ1 · Almaty Polytechnic College</div>
+  <div class="main-title">Тест<br>к экзамену</div>
+  <p class="subtitle">Аппаратно-программное обеспечение компьютера.<br>50 случайных вопросов из 188. Варианты перемешиваются.</p>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="stat-num">188</span>
+      <div class="stat-label">Вопросов в базе</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">50</span>
+      <div class="stat-label">На экзамене</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">50</span>
+      <div class="stat-label">Минут</div>
+    </div>
+  </div>
+
+  <div class="mode-section">
+    <div class="mode-label">Режим</div>
+    <div class="mode-grid">
+      <button class="mode-btn selected" data-mode="exam" onclick="selectMode(this)">
+        <span class="mode-icon">🎯</span>
+        Экзамен<br><span style="color:var(--muted);font-size:10px">50 вопросов · 50 мин</span>
+      </button>
+      <button class="mode-btn" data-mode="practice" onclick="selectMode(this)">
+        <span class="mode-icon">📚</span>
+        Практика<br><span style="color:var(--muted);font-size:10px">Без времени</span>
+      </button>
+      <button class="mode-btn" data-mode="quick" onclick="selectMode(this)">
+        <span class="mode-icon">⚡</span>
+        Быстрый<br><span style="color:var(--muted);font-size:10px">20 вопросов</span>
+      </button>
+      <button class="mode-btn" data-mode="all" onclick="selectMode(this)">
+        <span class="mode-icon">🔥</span>
+        Марафон<br><span style="color:var(--muted);font-size:10px">Все 188</span>
+      </button>
+    </div>
+  </div>
+
+  <button class="start-btn" onclick="startQuiz()">▶ НАЧАТЬ ТЕСТ</button>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quizScreen" class="screen">
+  <div class="quiz-header">
+    <div class="q-counter" id="qCounter">1 / 50</div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar" style="width:2%"></div>
+    </div>
+    <div class="timer-display" id="timerDisplay">50:00</div>
+  </div>
+  <div class="quiz-body">
+    <div class="q-number-tag" id="qNumTag">Вопрос 1</div>
+    <div class="q-text" id="qText"></div>
+    <div class="options-list" id="optionsList"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">СЛЕДУЮЩИЙ ВОПРОС →</button>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="resultScreen" class="screen">
+  <div class="result-emoji" id="resultEmoji">🎉</div>
+  <div class="result-title" id="resultTitle">Результат</div>
+  <div class="score-big" id="scoreBig"><span id="scoreNum">0</span>/<span id="scoreTotal">50</span></div>
+  <div class="score-percent" id="scorePercent">0%</div>
+  <div class="grade-badge" id="gradeBadge">—</div>
+  <div class="result-stats">
+    <div class="r-stat">
+      <span class="r-stat-num g" id="rCorrect">0</span>
+      <div class="r-stat-label">✓ Верно</div>
+    </div>
+    <div class="r-stat">
+      <span class="r-stat-num r" id="rWrong">0</span>
+      <div class="r-stat-label">✗ Неверно</div>
+    </div>
+    <div class="r-stat">
+      <span class="r-stat-num y" id="rTime">—</span>
+      <div class="r-stat-label">⏱ Время</div>
+    </div>
+  </div>
+  <div class="result-actions">
+    <button class="btn-restart" onclick="goStart()">↺ НАЧАТЬ СНОВА</button>
+    <button class="btn-review" onclick="showReview()">📋 РАЗБОР ОШИБОК</button>
+  </div>
+</div>
+
+<!-- REVIEW SCREEN -->
+<div id="reviewScreen" class="screen">
+  <div class="review-header">
+    <button class="back-btn" onclick="goResult()">← Назад</button>
+    <div style="font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;">Разбор ошибок</div>
+  </div>
+  <div class="review-body" id="reviewBody"></div>
+</div>
+
+<script>
+// ============================================================
+//  БАЗА ВОПРОСОВ — 188 вопросов из документа ПМ1
+// ============================================================
+const ALL_QUESTIONS = [
+  // 1
+  {q:"Значения напряжения, которые подаются на накопители на магнитных дисках", correct:"+ 5В, + 12В", options:["– 5В, – 12В","+ 5В, + 12В","+ 12В, – 12В","+ 12В, + 8В","+ 5В, – 5В"]},
+  // 2
+  {q:"Устройство, позволяющее записывать информацию на СD диск", correct:"СD - RW", options:["CD - ROM","FDD","HDD","DMA","СD - RW"]},
+  // 3
+  {q:"Значение бита (0 или 1), записанного на магнитный диск с помощью электромагнитной головки, зависит от", correct:"Направления тока, подаваемого на электромагнитную головку", options:["Направления тока, подаваемого на электромагнитную головку","Формата диска","Объема файла, записываемого на диск","Порядкового номера дорожки","Правильного подключения накопителя к контроллеру"]},
+  // 4
+  {q:"Устройство, выполняющее арифметико-логические операции", correct:"Процессор", options:["Оперативная память","Жесткий диск","Процессор","Видеокарта","Блок питания"]},
+  // 5
+  {q:"Файл, содержащий информацию о загрузке операционной системы", correct:"boot.ini", options:["autoexec.bat","boot.ini","ntldr","config.sys","msdos.sys"]},
+  // 6
+  {q:"Компонент, выполняющий основную обработку данных и команд в компьютере", correct:"Центральный процессор", options:["Оперативная память","Жёсткий диск","Центральный процессор","Видеокарта","Сетевая карта"]},
+  // 7
+  {q:"Расширение файла драйвера в Windows", correct:"sys", options:["exe","dll","inf","sys","bat"]},
+  // 8
+  {q:"Программа, которая запускается при включении компьютера и отвечает за начальную проверку оборудования и загрузку операционной системы", correct:"Базовая система ввода-вывода", options:["Диспетчер устройств","Панель управления","Базовая система ввода-вывода","Проводник Windows","Планировщик задач"]},
+  // 9
+  {q:"Тип кабеля, применяемый для подключения жёсткого диска", correct:"SATA", options:["IDE","SCSI","SATA","USB","HDMI"]},
+  // 10
+  {q:"Временно хранит данные, используемые запущенными программами и операционной системой", correct:"Оперативная память", options:["Процессор","Оперативная память","Жёсткий диск","Видеопамять","Флеш-накопитель"]},
+  // 11
+  {q:"Компонент для постоянного хранения данных даже при выключенном питании", correct:"Жёсткий диск", options:["Оперативная память","Жёсткий диск","Видеокарта","Чипсет","Кулер"]},
+  // 12
+  {q:"Накопитель, обеспечивающий наиболее высокую скорость чтения и записи данных", correct:"Твердотельный накопитель", options:["Стандартный жёсткий диск","Сетевой диск","Твердотельный накопитель","Внешний жёсткий диск","CD-диск"]},
+  // 13
+  {q:"Отвечает за отображение графики и обработку изображений на компьютере", correct:"Графический адаптер", options:["Звуковая карта","Материнская плата","Графический адаптер","Жёсткий диск","Процессор"]},
+  // 14
+  {q:"Плата, на которой располагаются и соединяются все основные компоненты компьютера", correct:"Материнская плата", options:["Видеокарта","Материнская плата","Оперативная память","Процессор","Блок питания"]},
+  // 15
+  {q:"Устройство, обеспечивающее электропитание всех компонентов компьютера", correct:"Блок питания", options:["Сетевая карта","Аккумулятор","Блок питания","Материнская плата","USB-порт"]},
+  // 16
+  {q:"Обеспечивает отвод избыточного тепла от компонентов компьютера во время работы", correct:"Система охлаждения", options:["Блок питания","Сетевая плата","Система охлаждения","Разъём питания","Жёсткий диск"]},
+  // 17
+  {q:"Компонент для подключения компьютера к локальной сети или интернету", correct:"Сетевая плата", options:["Видеокарта","Звуковая карта","Сетевая плата","Процессор","BIOS"]},
+  // 18
+  {q:"Позволяет подключать к компьютеру внешние устройства, такие как флешки, мыши и клавиатуры", correct:"USB-контроллер", options:["PCI-слот","SATA-интерфейс","USB-контроллер","Чипсет","Разъём питания"]},
+  // 19
+  {q:"Компонент на материнской плате, координирующий взаимодействие между процессором, памятью и другими устройствами", correct:"Чипсет", options:["Сетевая карта","BIOS","USB-порт","Чипсет","Жёсткий диск"]},
+  // 20
+  {q:"Слот для установки дополнительных плат, таких как видеокарты и сетевые адаптеры", correct:"PCI-слот", options:["USB-порт","PCI-слот","SATA-разъём","HDMI-порт","Разъём питания"]},
+  // 21
+  {q:"Устройство, которое сохраняет настройки BIOS и текущее время, даже если компьютер отключен от питания", correct:"Батарея CMOS", options:["Сетевая карта","Оперативная память","Батарея CMOS","Твердотельный накопитель","Вентилятор"]},
+  // 22
+  {q:"Используется для охлаждения процессора и других нагревающихся компонентов внутри системного блока", correct:"Вентилятор", options:["Сетевая плата","Жёсткий диск","Вентилятор","Монитор","Клавиатура"]},
+  // 23
+  {q:"Это устройство выводит визуальную информацию, включая рабочий стол и запущенные программы", correct:"Монитор", options:["Клавиатура","Процессор","Монитор","Жёсткий диск","Сетевая карта"]},
+  // 24
+  {q:"Данное устройство используется для ввода текстовой информации в компьютер", correct:"Клавиатура", options:["Мышь","Клавиатура","Веб-камера","Монитор","Сканер"]},
+  // 25
+  {q:"Это устройство позволяет управлять курсором и взаимодействовать с элементами графического интерфейса", correct:"Мышь", options:["Клавиатура","Жёсткий диск","Мышь","Микрофон","Принтер"]},
+  // 26
+  {q:"Устройство, позволяющее осуществлять видеосвязь через интернет", correct:"Веб-камера", options:["Микрофон","Сканер","Веб-камера","Вентилятор","BIOS"]},
+  // 27
+  {q:"Используется для захвата и ввода звука в компьютер", correct:"Микрофон", options:["Клавиатура","Мышь","Микрофон","Веб-камера","Звуковая карта"]},
+  // 28
+  {q:"Этот компонент запускает операционную систему, выполняя начальную проверку оборудования", correct:"BIOS", options:["Жёсткий диск","Кулер","Оперативная память","BIOS","Звуковая карта"]},
+  // 29
+  {q:"Элемент компьютера, который напрямую выполняет команды программного обеспечения", correct:"Центральный процессор", options:["PCI-слот","Центральный процессор","Оперативная память","Чипсет","Видеокарта"]},
+  // 30
+  {q:"Тип памяти, временно хранящий данные, необходимые во время работы приложений", correct:"Оперативная память", options:["Жёсткий диск","Оперативная память","Видеокарта","Микрофон","Сетевая плата"]},
+  // 31
+  {q:"Хранит большие объёмы пользовательских данных, таких как документы, фото и видео", correct:"Жёсткий диск", options:["Сканер","Жёсткий диск","Оперативная память","USB-порт","Монитор"]},
+  // 32
+  {q:"Этот накопитель обеспечивает более высокую скорость работы системы по сравнению с традиционным жёстким диском", correct:"SSD", options:["SSD","HDD","Сетевая карта","Веб-камера","Процессор"]},
+  // 33
+  {q:"Данный компонент рендерит графику и выводит изображения на экран", correct:"Видеокарта", options:["Сетевая карта","Видеокарта","Звуковая карта","BIOS","Клавиатура"]},
+  // 34
+  {q:"Выполняет функцию главной платы, объединяя все устройства компьютера", correct:"Материнская плата", options:["Вентилятор","Блок питания","Материнская плата","Видеопамять","Сканер"]},
+  // 35
+  {q:"Компонент, который отвечает за подачу электричества всем остальным частям компьютера", correct:"Блок питания", options:["Процессор","Мышь","Блок питания","Жёсткий диск","Оперативная память"]},
+  // 36
+  {q:"Устройство для отвода тепла от горячих элементов компьютера, таких как процессор", correct:"Система охлаждения", options:["Видеокарта","Система охлаждения","USB-концентратор","Оперативная память","Сетевая плата"]},
+  // 37
+  {q:"Компонент для подключения к интернету или локальной сети", correct:"Сетевая карта", options:["USB-контроллер","Вентилятор","Сетевая карта","Видеокарта","Монитор"]},
+  // 38
+  {q:"Контроллер, обеспечивающий работу USB-портов и взаимодействие с внешними устройствами", correct:"USB-контроллер", options:["Процессор","USB-контроллер","Сетевая карта","Мышь","SSD"]},
+  // 39
+  {q:"Элемент системы, координирующий работу между процессором и другими компонентами", correct:"Чипсет", options:["Чипсет","Вентилятор","Звуковая карта","Клавиатура","Монитор"]},
+  // 40
+  {q:"Слот для подключения дополнительных устройств, таких как видеокарты или сетевые адаптеры", correct:"PCI-слот", options:["PCI-слот","Жёсткий диск","Сканер","Микрофон","Веб-камера"]},
+  // 41
+  {q:"Устройство на материнской плате, хранящее настройки BIOS и дату", correct:"CMOS-батарейка", options:["CMOS-батарейка","SSD","Видеокарта","Оперативная память","Монитор"]},
+  // 42
+  {q:"Компонент, непосредственно охлаждающий процессор, защищая его от перегрева", correct:"Вентилятор", options:["Клавиатура","Жёсткий диск","Вентилятор","Сетевая карта","BIOS"]},
+  // 43
+  {q:"Отображает интерфейс операционной системы, включая окна, меню и иконки", correct:"Монитор", options:["Оперативная память","Монитор","Мышь","BIOS","USB-порт"]},
+  // 44
+  {q:"Устройство, которое позволяет пользователю вводить текстовую информацию", correct:"Клавиатура", options:["Монитор","Клавиатура","Мышь","Веб-камера","Сканер"]},
+  // 45
+  {q:"Устройство для перемещения указателя на экране и используется для навигации по интерфейсу", correct:"Мышь", options:["Клавиатура","Мышь","Оперативная память","Сетевая карта","Монитор"]},
+  // 46
+  {q:"Устройство для видеосвязи и записи видео", correct:"Веб-камера", options:["Веб-камера","BIOS","Жёсткий диск","Процессор","Монитор"]},
+  // 47
+  {q:"Компонент для захвата аудио и голосовых данных", correct:"Микрофон", options:["Звуковая карта","Монитор","Микрофон","Клавиатура","Видеокарта"]},
+  // 48
+  {q:"Средство обработки информации (аббревиатура)", correct:"CPU", options:["NPU","BIOS","CMOS","CPU","POST"]},
+  // 49
+  {q:"Аббревиатура RW на дисках означает", correct:"Многократную запись", options:["Блочную запись","Однократную запись","Непрерывную запись","Многократную запись","Скоростную запись"]},
+  // 50
+  {q:"Устройство, которое связывает периферийное оборудование или каналы связи с CPU, выполняет интерпретацию команд процессора для отдельных устройств", correct:"Контроллер", options:["Шина","Кодек","Порт","Контроллер","Мост"]},
+  // 51
+  {q:"Физически ОЗУ реализуется на", correct:"Триггерах и конденсаторах", options:["Катушках индуктивности","Резисторах","Триггерах и конденсаторах","Диодах","Тиристорах"]},
+  // 52
+  {q:"Наименьшая частица памяти компьютера", correct:"Бит", options:["Бит","Килобайт","Файл","Байт","Мегабайт"]},
+  // 53
+  {q:"Количество линий, которые используются в последовательном порте для приема и передачи данных", correct:"2", options:["8","1","2","10","16"]},
+  // 54
+  {q:"Оптимальная температура в помещении для работы компьютера", correct:"7 - 32 °С", options:["7 - 32 °С","0 - 40 °С","3 - 15 °С","7 - 12 °С","5 - 45 °С"]},
+  // 55
+  {q:"Все горизонтальные линии матрицы клавиатуры подключены через резисторы к источнику питания", correct:"+5", options:["+12","+3,3","+5","+12 и +5","+5 и +8"]},
+  // 56
+  {q:"В зависимости от способа перемещения фоточувствительного элемента и носителя изображения все сканеры делятся на", correct:"Настольные и ручные", options:["Роликовые и барабанные","Настольные и ручные","Матричные и струйные","Цветные и чёрно-белые","Чернильные и тонерные"]},
+  // 57
+  {q:"Таблица, содержащая адреса, определяющие место размещения на диске файлов", correct:"FAT", options:["FAT","PAT","BR","RD","DA"]},
+  // 58
+  {q:"Основная единица распределения дискового пространства, представляющая собой совокупность смежных на диске секторов", correct:"Кластер", options:["Кластер","Мастер-диск","Трек","Слот","Цилиндр"]},
+  // 59
+  {q:"Информация на магнитооптический диск записывается с помощью", correct:"Лазерного луча и электромагнитной головки", options:["Лазерного луча","Статического напряжения","Лазерного луча и электромагнитной головки","Электромагнитной головки","Импульсов"]},
+  // 60
+  {q:"Скорость, которая должна оставаться постоянной при считывании информации с компакт-диска", correct:"Линейная", options:["Линейная","Угловая","Линейная и угловая","Цилиндрическая","Динамическая"]},
+  // 61
+  {q:"Топология, которой соединяются USB устройства", correct:"Звездообразная", options:["Древообразная","Кольцевая","Звездообразная","Цепочная","Квадратная"]},
+  // 62
+  {q:"Типы сканеров, использующиеся для ввода графики и текста с форматом А4 или А3", correct:"Планшетные", options:["Планшетные","Роликовые","Барабанные","Проекционные","Цепочные"]},
+  // 63
+  {q:"Для сопряжения центральных узлов компьютера с его внешними устройствами служат", correct:"Интерфейсы", options:["Контроллеры","Слоты","Южный мост","Интерфейсы","Северный мост"]},
+  // 64
+  {q:"В ОЗУ доступ к любой ячейке памяти осуществляется", correct:"В любой момент времени", options:["В любой момент времени","В определенный момент времени","По определенной команде","По любой команде","По определенной команде в определенное время"]},
+  // 65
+  {q:"Объем информации, который размещается в секторе на дорожке", correct:"512 байт", options:["560 байт","98 байт","512 байт","1000 байт","1024 байт"]},
+  // 66
+  {q:"Сектор — это", correct:"Часть дорожки емкостью 512 байт", options:["Два смежных кластера","Совокупность из нескольких дорожек","Часть дорожки емкостью 512 байт","Две дорожки","Кластеры с четными номерами"]},
+  // 67
+  {q:"Минимальная часть диска, которая может быть задействована операционной системой при записи файла", correct:"Кластер", options:["Цилиндр","Кластер","Сектор","Дорожка","Цикл"]},
+  // 68
+  {q:"Участок на CD для хранения 1 бита информации называется", correct:"Pit", options:["Trek","Pin","Dot","Pixel","Pit"]},
+  // 69
+  {q:"Технология HyperTransport реализует высокоскоростное соединение между", correct:"ЦП и северным мостом", options:["Портами ввода-вывода","ОЗУ и ЦП","ЦП и северным мостом","ЦП и видеокартой","Монитором и ЦП"]},
+  // 70
+  {q:"Несколько фрагментов программного кода выполняются одновременно на одном ЦП — это", correct:"Гиперпоточность", options:["Гиперпоточность","Конвейеризация","Перезапись","Виртуализация","Интеграция"]},
+  // 71
+  {q:"Необходимость проведения дефрагментации на магнитном диске", correct:"Чтобы облегчить и ускорить доступ к информации", options:["Чтобы облегчить и ускорить доступ к информации","Ее проводить не нужно, это вредит магнитному диску","Для устранения дисковых ошибок","Для лечения диска от вирусов","Чтобы увеличить объем дискового пространства"]},
+  // 72
+  {q:"Объем информации на DVD, если он двухсторонний с одним информационным слоем на каждой стороне", correct:"9,4 Гб", options:["4,7 Гб","9,4 Гб","17 Гб","700 Мб","8,5 Гб"]},
+  // 73
+  {q:"Длина кабеля USB", correct:"25 м", options:["80 м","50 м","25 м","100 м","20 м"]},
+  // 74
+  {q:"Микросхема для последовательного порта, которая преобразует байт в строку битов", correct:"UАRT", options:["СPU","ERR","MP3","PIO","UАRT"]},
+  // 75
+  {q:"Количество поддерживаемых оттенков цвета сканера зависит от", correct:"Разрядности АЦП", options:["Качества оригинала изображения","Разрешающей способности","Яркости освещения бумажного носителя","Разрядности АЦП","Опытности пользователя"]},
+  // 76
+  {q:"Связь устройств внешней памяти с процессором осуществляется по схеме", correct:"ВЗУ — ОЗУ — процессор", options:["ВЗУ — процессор","процессор — ВЗУ","ВЗУ — ОЗУ — процессор","ОЗУ — ВЗУ — процессор","ОЗУ — процессор"]},
+  // 77
+  {q:"700 Мбайт — это объем", correct:"Диска CD-R", options:["Диска CD-R","Дискеты","Современного винчестера","Современного диска DVD","Современного SSD диска"]},
+  // 78
+  {q:"Укажите цветовую окраску провода, по которому подается напряжение +5 В", correct:"Красный", options:["Зеленый","Красный","Черный","Белый","Желтый"]},
+  // 79
+  {q:"Преобразователь сетевого переменного напряжения 220 В, 50 Гц в постоянное напряжение", correct:"Блок питания", options:["UPS","Блок питания","АЦП","ЦАП","Аккумулятор"]},
+  // 80
+  {q:"Разрешающая способность сканера измеряется в", correct:"Точках на дюйм", options:["Пикселях","Точках","Пикселях на дюйм","Точках на дюйм","Дюймах"]},
+  // 81
+  {q:"Технология избыточного массива из независимых дисков", correct:"RAID", options:["ECC","GDDR","DISCS","RISC","RAID"]},
+  // 82
+  {q:"Количество устройств, которые можно подключить к USB", correct:"127", options:["63","18","8","78","127"]},
+  // 83
+  {q:"По принципу действия мониторы для ПК принято разделять на", correct:"Плоскопанельные и кинескопные", options:["Плоскопанельные и кинескопные","Аналоговые и цифровые","Растровые и векторные","Цветные и монохромные","Цветные и кинескопные"]},
+  // 84
+  {q:"При выключении компьютера вся информация стирается", correct:"В оперативной памяти", options:["На гибком диске","В оперативной памяти","На жестком диске","На cd-rom диске","В процессоре"]},
+  // 85
+  {q:"Двоичные сигналы на магнитных носителях кодируются", correct:"Намагничено/не намагничено", options:["Включен/выключен","Отражение/поглощение","Намагничено/не намагничено","Горит/не горит","Светит/не светит"]},
+  // 86
+  {q:"Кабельным концентратором является", correct:"Хаб", options:["Хаб","Сеть","Порт","Коннектор","Слот"]},
+  // 87
+  {q:"Наименьшим элементом оперативной памяти является", correct:"Ячейка", options:["Ячейка","Регистр","Байт","Файл","Бит"]},
+  // 88
+  {q:"В ноутбуках применяют малогабаритные модули памяти с двухрядным расположением выводов", correct:"SODIMM", options:["DIMM","SIMM","SODIMM","SORIMM","RIMM"]},
+  // 89
+  {q:"Скорость, с которой работает память, измеряется в", correct:"МГц", options:["Бит/с","Сек","МГц","Байт/с","Миг"]},
+  // 90
+  {q:"Наименьшая адресуемая часть оперативной памяти", correct:"Байт", options:["Бит","Килобайт","Файл","Байт","Бод"]},
+  // 91
+  {q:"Каждый байт ОЗУ имеет", correct:"Адрес", options:["Имя","Адрес","Индекс","Название","Код"]},
+  // 92
+  {q:"Ячейка статической памяти", correct:"Триггер", options:["Микроконденсатор","Триггер","Регистр","Файл","ОЗУ"]},
+  // 93
+  {q:"НЖМД состоит из следующих блоков", correct:"Плата электроники и гермоблок", options:["Системный и локальный","Плата электроники и гермоблок","Интерфейсный модуль и плата электроники","Дисковый и электронный","Механический и лазерный"]},
+  // 94
+  {q:"Сверхмалый форм-фактор твердотельных жестких дисков для ноутбуков", correct:"M.2", options:["SATA 2.5","SATA 1.8","VM","N.3","M.2"]},
+  // 95
+  {q:"Значение напряжения для питания процессора, видеокарты, HDD, вентиляторов", correct:"12В", options:["12В","5В","3,3В","2В","10В"]},
+  // 96
+  {q:"Модуль регулирования напряжения для микропроцессора", correct:"VRM", options:["VRM","LOW","SRM","TR","MV"]},
+  // 97
+  {q:"Следит за состоянием платы, мониторит напряжения, следит за показаниями температурных датчиков и задает скорость вращения подключенных вентиляторов", correct:"Super I/O", options:["Super I/O","PS/2","VRM","CMOS","ERR"]},
+  // 98
+  {q:"Интерфейсы, обеспечивающие возможность одновременной передачи данных между двумя устройствами в обоих направлениях", correct:"Дуплексный", options:["Дуплексный","Полудуплексный","Симплексный","Синхронный","Асинхронный"]},
+  // 99
+  {q:"Режим обмена данными, при котором производится двунаправленный обмен, но в каждый момент времени передача производится только в одном направлении", correct:"Полудуплексный", options:["Полудуплексный","Синхронный","Дуплексный","Асинхронный","Симплексный"]},
+  // 100
+  {q:"Если интерфейс реализует передачу данных только в одном направлении и движение потока данных в противоположном направлении невозможно, то это интерфейс", correct:"Симплексный", options:["Симплексный","Синхронный","Асинхронный","Полудуплексный","Дуплексный"]},
+  // 101
+  {q:"Выдача и прием информации, управление передачей данных, согласование источника и приемника информации — это", correct:"Сопряжение", options:["Сопряжение","Соединение","Адаптация","Преобразование","Объединение"]},
+  // 102
+  {q:"Устройства, подключенные к шине, делятся на две основные категории", correct:"Активные и пассивные", options:["Активные и пассивные","Параллельные и последовательные","Постоянные и переменные","Принимающие и отправляющие","Объединяющие и разъединяющие"]},
+  // 103
+  {q:"Название принтера с чернильной печатающей головкой, выбрасывающей под давлением чернила из ряда мельчайших отверстий на бумагу", correct:"Струйный", options:["Струйный","Сублимационный","Матричный","Жёсткий","Лазерный"]},
+  // 104
+  {q:"В основе принципа работы сканера лежит", correct:"Освещение", options:["Освещение","Объектив","Светодиоды","Лазер","Разрешение"]},
+  // 105
+  {q:"Номер клавиши, посылаемый клавиатурным процессором, однозначно связанный с распайкой клавиатурной матрицы — это номер называется", correct:"Скан-кодом", options:["Скан-кодом","ASCII-кодом","QR-кодом","Штрих-кодом","Юникодом"]},
+  // 106
+  {q:"Если ни одна клавиша на клавиатуре не нажата, уровень напряжения на всех горизонтальных линиях соответствует", correct:"1", options:["1","0","00","01","10"]},
+  // 107
+  {q:"Изображение на листе создается с помощью печатающей головки, которая состоит из набора иголок — это принтер", correct:"Матричный", options:["Матричный","Сублимационный","Лазерный","Фотопринтер","Светодиодный"]},
+  // 108
+  {q:"Определяет принципы действия, информационные связи и взаимное соединение основных логических узлов компьютера", correct:"Архитектура", options:["Архитектура","Вычислительная система","Структура системы","Компьютерная система","Организация ЭВМ"]},
+  // 109
+  {q:"Архитектура компьютера с сокращенным набором команд", correct:"RISC – Reduced Instruction Set Computer", options:["RISC – Reduced Instruction Set Computer","CISC – Complete Instruction Set Computer","PISC – People Instruction Set Computer","MISC - Minimal Instruction Set Computer","SISC – Structure Instruction Set Computer"]},
+  // 110
+  {q:"Регистры общего назначения процессора", correct:"ЕAX, ЕBX, ЕCX, ЕDX", options:["ЕAX, ЕBX, ЕCX, ЕDX","CS, DS, SS","SP, BP","SI, DI","AD, BD, CD, DD"]},
+  // 111
+  {q:"Устройство управления (УУ) — это", correct:"Блок процессора, включающий в работу устройства, блоки, электронные элементы и цепи в зависимости от текущей команды", options:["Блок процессора, включающий в работу устройства, блоки, электронные элементы и цепи в зависимости от текущей команды","Совокупность блоков и узлов процессора, обеспечивающая выполнение арифметических операций над операндами","Блоки и узлы процессора для выполнения логических операций над операндами","Блок, обеспечивающий выполнение арифметических операций над процессорами","Последовательные, параллельные и параллельно-последовательные действия по организации вычислительного процесса"]},
+  // 112
+  {q:"Совокупность связанных между собой регистров МП для хранения упорядоченных данных", correct:"Стек", options:["Стек","Регистр","Сегмент","Сектор","Буфер"]},
+  // 113
+  {q:"Процессор объединяет в себе", correct:"АЛУ и УУ", options:["АЛУ и УУ","Память и центральную магистраль","АЛУ и системную шину","УУ и память","АЛУ, УУ и память"]},
+  // 114
+  {q:"Основными характеристиками оперативной памяти являются", correct:"Объем, время доступа", options:["Объем, время доступа","Объем, скорость считывания, тактовая частота","Адресное пространство, тактовая частота, объем","Скорость считывания, адресное пространство","Тактовая частота, объем"]},
+  // 115
+  {q:"Скорость работы компьютера зависит от", correct:"Тактовой частоты обработки информации в процессоре", options:["Тактовой частоты обработки информации в процессоре","Наличия или отсутствия подключенного принтера","Организации интерфейса операционной системы","Объема внешнего запоминающего устройства","Объема обрабатываемой информации"]},
+  // 116
+  {q:"Адресуемость оперативной памяти означает", correct:"Наличие номера у каждой ячейки оперативной памяти", options:["Наличие номера у каждой ячейки оперативной памяти","Дискретность структурных единиц памяти","Энергозависимость оперативной памяти","Возможность произвольного доступа к каждой единице памяти","Энергонезависимость оперативной памяти"]},
+  // 117
+  {q:"Способ автоматической идентификации объектов, в котором посредством радиосигналов считываются или записываются данные, хранящиеся в транспондерах", correct:"RFID", options:["RFID","QR-сode","Cheatcode","ASCII","Scan-code"]},
+  // 118
+  {q:"Принципы фон Неймана", correct:"Двоичного кодирования, Адресности, Однородности памяти, Программного управления", options:["Двоичного кодирования, Адресности, Однородности памяти, Программного управления","Разделения устройств, Мультипрограммности","Адресности, Разделения адресного пространства","Однородности памяти, Мультипрограммности","Разделения устройств, Адресности"]},
+  // 119
+  {q:"Магистрально-модульный принцип построения ПК подразумевает наличие", correct:"Шин данных, адреса и управления", options:["Шин данных, адреса и управления","Модулей памяти","Шин данных и управления","Шин процессора и ОЗУ","Модулей адресов"]},
+  // 120
+  {q:"Разъем HDMI состоит из … контактов", correct:"19", options:["19","2","24","12","8"]},
+  // 121
+  {q:"Цифровая фотокамера — это устройство, в котором для записи изображения используется", correct:"Фотоэлектрический принцип", options:["Фотоэлектрический принцип","Принцип однородности","Пьезоэлектрическое преобразование","Резонанс напряжений","Дисбаланс электролитов"]},
+  // 122
+  {q:"Специализированная аналоговая или цифро-аналоговая интегральная микросхема в фотокамере, состоящая из светочувствительных элементов", correct:"Матрица", options:["Матрица","Зум","Байонет","Стабилизатор","Пентапризма"]},
+  // 123
+  {q:"Структурный элемент CCD-матрицы", correct:"Диод", options:["Диод","Транзистор","Микросхема","Резистор","Конденсатор"]},
+  // 124
+  {q:"Расстояние от оптического центра объектива фотокамеры до точки фокусировки на матрице", correct:"Фокусное расстояние", options:["Фокусное расстояние","Оптическое расстояние","Зум","Светосила","Байонет"]},
+  // 125
+  {q:"Позволяет регулировать световые потоки, попадающие на матрицу фотокамеры", correct:"Диафрагма", options:["Диафрагма","Байонет","Пентапризма","Видоискатель","Затвор"]},
+  // 126
+  {q:"Затвор на фотокамерах регулирует", correct:"Доступ света на матрицу", options:["Доступ света на матрицу","Регулирует световой поток","Определяет границы кадра","Диагональ кадра","Крепление камеры на корпус"]},
+  // 127
+  {q:"Чувствительная к давлению панель, которая создается путем соединения двух гибких и резистивных листов с воздушным зазором между ними", correct:"Резистивная сенсорная", options:["Резистивная сенсорная","Инфракрасная","Сенсорные панели с оптическим изображением","Проекционно-емкостные","Ультразвуковые"]},
+  // 128
+  {q:"Видеоподсистема ПК состоит из", correct:"Видеоадаптера и монитора", options:["Видеоадаптера и монитора","Монитора и шины","Видеокарты и процессора","Видеоадаптера и ЦАП","Видеокарты и видеодрайвера"]},
+  // 129
+  {q:"Формирует изображение в видеопамяти, осуществляет связь видеоадаптера с центральным процессором, формирует сигнал развертки для монитора", correct:"Видеоконтроллер", options:["Видеоконтроллер","Процессор","ЦАП","АЦП","Сопроцессор"]},
+  // 130
+  {q:"Разновидность жидкокристаллического дисплея, в котором используется активная матрица, управляемая тонкоплёночными транзисторами", correct:"TFT", options:["TFT","OLED","LPD","VRD","LED"]},
+  // 131
+  {q:"Северный мост на материнской плате осуществляет поддержку", correct:"Системной шины, оперативной памяти, видеоадаптера", options:["Системной шины, оперативной памяти, видеоадаптера","Жестких дисков и приводов оптических дисков","Звуковой платы и модема","Клавиатуры, мыши, принтеров, сканеров","Видеоадаптера и аудиокарты"]},
+  // 132
+  {q:"Южный мост обеспечивает связь процессора с", correct:"Жёстким диском", options:["Жёстким диском","Системной шиной","Оперативной памятью","Видеокартой","Сетевой картой"]},
+  // 133
+  {q:"Чипсет на материнской плате представляет собой совокупность", correct:"Микросхем северного и южного моста", options:["Микросхем северного и южного моста","Всех устройств, расположенных на материнской плате","Системной шины и оперативной памяти","Всех портов и разъемов на материнской плате","Микросхем АЦП и ЦАП"]},
+  // 134
+  {q:"Основной характеристикой компьютерного блока питания является", correct:"Мощность", options:["Мощность","Цена","Габариты","Количество разъёмов для питания различных устройств","Повышение надёжности компьютера"]},
+  // 135
+  {q:"Самая быстрая кэш-память уровня", correct:"Первого", options:["Первого","Второго","Третьего","Четвёртого","Все уровни кэш-памяти работают на одинаковой скорости"]},
+  // 136
+  {q:"Быстродействие процессора — это", correct:"Число элементарных операций, выполняемых процессором в единицу времени", options:["Число элементарных операций, выполняемых процессором в единицу времени","Максимальное количество разрядов двоичного кода, которые могут обрабатываться или передаваться одновременно","Интервал времени между началами двух соседних тактовых импульсов","Количество импульсов, создаваемых генератором за одну секунду","Возможность совмещения выполнения команд во времени"]},
+  // 137
+  {q:"Самая быстрая память в ПК", correct:"Регистры процессора", options:["Регистры процессора","Оперативная память","Кэш-память","Жёсткие диски","Съемная память"]},
+  // 138
+  {q:"Статическая оперативная память используется в качестве", correct:"Кэш-памяти", options:["Кэш-памяти","Видеопамяти","Памяти в жёстких дисках","Флэш-памяти","Регистровой памяти"]},
+  // 139
+  {q:"Время доступа к жёсткому диску измеряется в", correct:"Миллисекундах", options:["Миллисекундах","Секундах","Наносекундах","Пикосекундах","Минутах"]},
+  // 140
+  {q:"К первому поколению оптических дисков относятся", correct:"CD диски", options:["CD диски","Blu-Ray","DVD диски","HD-DVD диски","Голографические диски"]},
+  // 141
+  {q:"Недостатком магнитооптических дисков является", correct:"Низкая скорость записи", options:["Низкая скорость записи","Защитный пластиковый корпус","Слабая подверженность магнитным полям","Срок хранения данных","Сильное намагничивание"]},
+  // 142
+  {q:"Матрица жидкокристаллических мониторов, которая лучше всего передаёт цвета и оттенки фотографических изображений", correct:"IPS", options:["IPS","TN+Film","VA","PVA","MVA"]},
+  // 143
+  {q:"Устройство, которое фиксирует неподвижное изображение в цифровой фотокамере", correct:"Светочувствительная матрица", options:["Светочувствительная матрица","Плёнка","Объектив","Затвор","Диафрагма"]},
+  // 144
+  {q:"Цветовая модель, которая используется в струйных принтерах для печати цветных изображений", correct:"CMYK", options:["CMYK","RGB","HSB","HSV","LAB"]},
+  // 145
+  {q:"Принцип работы термосублимационных принтеров основан на", correct:"Переходе твёрдого красителя в пар минуя жидкое состояние", options:["Переходе твёрдого красителя в пар минуя жидкое состояние","Распылении жидкого красителя на бумагу","Переходе порошкового красителя в пар","Охлаждении твёрдого красителя","Вдавливании тонера на бумагу"]},
+  // 146
+  {q:"Разъем для установки центрального процессора", correct:"Сокет", options:["Сокет","Чипсет","Порт","Шина","Гнездо"]},
+  // 147
+  {q:"Динамическая оперативная память по сравнению со статической обладает следующим преимуществом", correct:"Более низкой ценой", options:["Более низкой ценой","Более высокой скоростью доступа к ней","Высокой скоростью регенерации","Возможностью работать в двухканальном режиме","Простой схемотехникой"]},
+  // 148
+  {q:"После извлечения и повторной установки элемента питания на материнской плате произойдет", correct:"Установка всех установок BIOS по умолчанию", options:["Установка всех установок BIOS по умолчанию","Перезагрузка компьютера","Стирание микропрограммы BIOS","Диагностика всех устройств","Ничего не произойдёт"]},
+  // 149
+  {q:"Параметр, определяющий, как часто изображение на экране заново перерисовывается", correct:"Частота", options:["Частота","Разрешение","Глубина","Яркость","Контраст"]},
+  // 150
+  {q:"Тип плоского дисплея, в котором используются небольшие ячейки, содержащие плазму: ионизированный газ, реагирующий на электрические поля", correct:"PDP", options:["PDP","LEP","LPD","VRD","LCD"]},
+  // 151
+  {q:"Характеристикой монитора является", correct:"Разрешающая способность", options:["Разрешающая способность","Время доступа к информации","Тактовая частота","Дискретность","Монохромность"]},
+  // 152
+  {q:"Проверку работоспособности основных устройств компьютера осуществляет", correct:"POST", options:["POST","BIOS","EFI","PXE","MBR"]},
+  // 153
+  {q:"Поверхность магнитного диска разбита на сектора. Это позволяет", correct:"Сократить время доступа к информации", options:["Сократить время доступа к информации","Уменьшить износ поверхности диска","Увеличить объем записываемой информации","Проводить быструю дефрагментацию","Проводить быструю проверку на ошибки"]},
+  // 154
+  {q:"Программа, позволяющая управлять внешними устройствами компьютера", correct:"Драйвер", options:["Драйвер","Система программирования","Операционная система","Утилиты","Программные оболочки"]},
+  // 155
+  {q:"Информация на магнитных дисках записывается", correct:"По концентрическим дорожкам и секторам", options:["По концентрическим дорожкам и секторам","В специальных магнитных окнах","По индексным отверстиям","По углублениям диска","На поверхности дорожек"]},
+  // 156
+  {q:"Таблица ASCII содержит … символов", correct:"256", options:["64","128","256","512","1024"]},
+  // 157
+  {q:"Стандарт кодирования символов, включающий в себя знаки почти всех письменных языков мира", correct:"UNICODE", options:["UNICODE","ASCII","ISO","KOI8-R","KOI8-U"]},
+  // 158
+  {q:"Кодировка Unicode содержит … символов", correct:"65536", options:["65536","32768","8192","4096","2048"]},
+  // 159
+  {q:"Выделенный или специализированный компьютер для выполнения сервисного программного обеспечения", correct:"Сервер", options:["Сервер","Мейнфрейм","Суперкомпьютер","СуперЭВМ","Встраиваемые системы"]},
+  // 160
+  {q:"Самый медленный уровень кэш-памяти", correct:"L3", options:["L1","L2","L3","L4","Все уровни имеют одинаковую скорость"]},
+  // 161
+  {q:"Оперативная память центрального процессора или её часть, представляющая единое пространство памяти — это память", correct:"Основная", options:["Основная","Дополнительная","Расширенная","Непроизвольная","Произвольная"]},
+  // 162
+  {q:"Важный параметр оперативной памяти — время задержки доступа к ячейкам памяти между операциями чтения/записи — это", correct:"Тайминг", options:["Тайминг","Форм-фактор","Тактовая частота","Ключ модуля памяти","Тип памяти"]},
+  // 163
+  {q:"Среднее время, за которое НЖМД выполняет операцию позиционирования головки чтения/записи на произвольный участок магнитного диска", correct:"Время произвольного доступа", options:["Время произвольного доступа","Время вращения шпинделя","Время передачи данных","Количество операций в секунду","Количество оборотов в секунду"]},
+  // 164
+  {q:"Двухслойный диск Blu-ray (BD) может хранить информацию объёмом", correct:"50 Гбайт", options:["25 Гбайт","50 Гбайт","100 Гбайт","128 Гбайт","200 Гбайт"]},
+  // 165
+  {q:"Компьютерное энергонезависимое немеханическое запоминающее устройство на основе микросхем памяти", correct:"SSD", options:["SSD","HDD","RFID","Стример","Смарт-карта"]},
+  // 166
+  {q:"Способность объектива фотокамеры приближать удалённые объекты", correct:"Зум", options:["Зум","Светосила","Стабилизатор","Пентапризма","Байонет"]},
+  // 167
+  {q:"Устройство для автоматического вычерчивания с большой точностью рисунков, схем, чертежей, карт и другой графической информации на бумаге размером до A0", correct:"Графопостроитель", options:["Графопостроитель","Твердочернильный принтер","Термопринтер","Сублимационный принтер","LED-принтеры"]},
+  // 168
+  {q:"Стандартная функция UEFI, определяющая операционную систему, которой производитель присвоил статус доверенной", correct:"Безопасная загрузка", options:["Безопасная загрузка","Прошивка","Доверенный сертификат","Обновлённая загрузка","Совместимость"]},
+  // 169
+  {q:"Микросхема в системах BIOS/UEFI для обеспечения защиты оборудования посредством хранения ключей шифрования, цифровых сертификатов, паролей и данных", correct:"ТРМ", options:["ТРМ","LoJack","UP","SP","POST"]},
+  // 170
+  {q:"Функция безопасности в системах BIOS/UEFI, которая передаёт данные об устройстве и его местонахождении в центр мониторинга", correct:"Локатор", options:["Локатор","Доверенный модуль","Фиксатор","Ключ","Метка"]},
+  // 171
+  {q:"Эти устройства имеют различные датчики, камеру, акселерометр, гироскоп и магнитометр", correct:"Гарнитуры ВР", options:["Гарнитуры ВР","Гарнитуры ДР","Наушники","Проекторы","Мониторы"]},
+  // 172
+  {q:"Одной из функций данного компонента является преобразование сигналов из одного стандарта в другой", correct:"Конвертер", options:["Конвертер","Адаптер","Коннектор","Контроллер","Интерфейс"]},
+  // 173
+  {q:"Компонент системы, который физически связывает одну технологию с другой", correct:"Адаптер", options:["Адаптер","Конвертер","Контроллер","Интерфейс","Коннектор"]},
+  // 174
+  {q:"Кабель SATA соединяет устройства SATA с интерфейсом SATA с помощью ...-контактного кабеля", correct:"7", options:["7","5","3","4","2"]},
+  // 175
+  {q:"Скорость вращения HDD измеряется в", correct:"Оборотах в минуту (об/мин)", options:["Мегабайтах (МБ)","Гигабайтах (ГБ)","Оборотах в минуту (об/мин)","Секундах (с)","Мегагерцах (мгц)"]},
+  // 176
+  {q:"Специальное программное обеспечение, позволяющее создавать виртуальные машины и управлять ими", correct:"Гипервизор", options:["Гипервизор","Хост","Виртуализатор","Супервизор","Контейнеризация"]},
+  // 177
+  {q:"Накопитель, который хранит данные в виде электрических зарядов в полупроводниковой флэш-памяти", correct:"SSD", options:["HDD","SSD","CСD","DVD","SHD"]},
+  // 178
+  {q:"Программное обеспечение, получающее несанкционированный доступ к компьютерным системам и размещённым в них данным", correct:"Malware", options:["Malware","Malicious","Software","Фишинг","Руткиты"]},
+  // 179
+  {q:"Микросхема памяти с двумя рядами контактов для подключения к материнской плате", correct:"DIP", options:["DIP","GDRAM","SIP","SODIMM","ECC"]},
+  // 180
+  {q:"Микросхема единого расширяемого микропрограммного интерфейса", correct:"UEFI", options:["BIOS","POST","UEFI","CHIPSET","USB"]},
+  // 181
+  {q:"Частотой обновления экрана называют", correct:"Количество кадров, которое может отобразить монитор в секунду", options:["Количество кадров, которое может отобразить монитор в секунду","Количество пикселей на дюйм (DPI)","Глубину цвета","Размер экрана","Размеры получаемого на экране изображения в пикселях"]},
+  // 182
+  {q:"Разрешением экрана называют", correct:"Количество пикселей по горизонтали и вертикали", options:["Количество пикселей на дюйм (DPI)","Количество пикселей по горизонтали и вертикали","Частоту обновления экрана","Глубину цвета","Количество кадров, которое может отобразить монитор в секунду"]},
+  // 183
+  {q:"В этой архитектуре центрального процессора контакты находятся в разъёме, а не на процессоре", correct:"LGA", options:["LGA","PGA","SLGA","GGA","TGA"]},
+  // 184
+  {q:"В этой архитектуре контакты находятся на нижней стороне корпуса центрального процессора", correct:"PGA", options:["PGA","LGA","SLGA","GGA","TGA"]},
+  // 185
+  {q:"Чтобы человек почувствовал электростатический разряд, статическое электричество должно достичь потенциала (вольт)", correct:"3000", options:["3000","2000","1000","300","200"]},
+  // 186
+  {q:"Компонент компьютера может быть повреждён статическим электричеством с потенциалом менее (вольт)", correct:"30", options:["30","20","10","3","1"]},
+  // 187
+  {q:"Этот блок питания изначально создавался для сетевых серверов, но сегодня широко используется в топовых настольных моделях ПК", correct:"EPS12V", options:["EPS12V","ATX","ЕТХ","АТХ12V","UPS12V"]},
+  // 188
+  {q:"Технические характеристики блоков питания обычно выражаются в", correct:"Ваттах", options:["Ваттах","Вольтах","Амперах","Омах","Паскалях"]},
+];
+
+// ============================================================
+//  СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+// ============================================================
+let mode = 'exam';
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = false;
+let timerInterval = null;
+let timeLeft = 0;
+let startTime = null;
+let userAnswers = [];
+
+const LETTERS = ['А','Б','В','Г','Д'];
+
+function selectMode(btn) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  mode = btn.dataset.mode;
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  const pool = shuffle([...ALL_QUESTIONS]);
+  const count = mode === 'quick' ? 20 : mode === 'all' ? ALL_QUESTIONS.length : 50;
+  questions = pool.slice(0, Math.min(count, pool.length)).map(q => ({
+    ...q,
+    shuffledOptions: shuffle(q.options)
+  }));
+
+  current = 0;
+  score = 0;
+  userAnswers = Array(questions.length).fill(null);
+  answered = false;
+
+  const isPractice = mode === 'practice';
+  timeLeft = mode === 'quick' ? 20 * 60 : mode === 'all' ? 90 * 60 : 50 * 60;
+  startTime = Date.now();
+
+  showScreen('quizScreen');
+  document.getElementById('timerDisplay').style.display = isPractice ? 'none' : '';
+  renderQuestion();
+
+  if (!isPractice) startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      endQuiz();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft / 60);
+  const s = timeLeft % 60;
+  const el = document.getElementById('timerDisplay');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.className = 'timer-display' + (timeLeft < 60 ? ' danger' : '');
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const total = questions.length;
+
+  document.getElementById('qCounter').textContent = `${current + 1} / ${total}`;
+  document.getElementById('progressBar').style.width = `${((current + 1) / total) * 100}%`;
+  document.getElementById('qNumTag').textContent = `Вопрос ${current + 1}`;
+  document.getElementById('qText').textContent = q.q;
+
+  const list = document.getElementById('optionsList');
+  list.innerHTML = '';
+
+  q.shuffledOptions.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-letter">${LETTERS[i] || String(i+1)}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(btn, opt, q);
+    list.appendChild(btn);
+  });
+
+  document.getElementById('feedbackBox').className = 'feedback-box';
+  document.getElementById('feedbackBox').textContent = '';
+  const nb = document.getElementById('nextBtn');
+  nb.classList.remove('visible');
+  nb.textContent = current < questions.length - 1 ? 'СЛЕДУЮЩИЙ ВОПРОС →' : 'ЗАВЕРШИТЬ ТЕСТ ✓';
+  answered = false;
+}
+
+function selectAnswer(btn, opt, q) {
+  if (answered) return;
+  answered = true;
+
+  const isCorrect = opt === q.correct;
+  userAnswers[current] = { chosen: opt, correct: q.correct, question: q.q, isCorrect };
+
+  document.querySelectorAll('.option-btn').forEach(b => {
+    b.disabled = true;
+    const bOpt = b.querySelector('span:last-child').textContent;
+    if (bOpt === q.correct) b.classList.add('correct');
+    else if (b === btn && !isCorrect) b.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('feedbackBox');
+  if (isCorrect) {
+    score++;
+    fb.className = 'feedback-box correct';
+    fb.textContent = '✓ Правильно!';
+  } else {
+    fb.className = 'feedback-box wrong';
+    fb.textContent = `✗ Неверно. Правильный ответ: ${q.correct}`;
+  }
+
+  document.getElementById('nextBtn').classList.add('visible');
+}
+
+function nextQuestion() {
+  if (!answered) return;
+  current++;
+  if (current >= questions.length) {
+    endQuiz();
+  } else {
+    renderQuestion();
+  }
+}
+
+function endQuiz() {
+  clearInterval(timerInterval);
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+
+  showScreen('resultScreen');
+
+  document.getElementById('scoreNum').textContent = score;
+  document.getElementById('scoreTotal').textContent = total;
+  document.getElementById('scorePercent').textContent = `${pct}% правильных ответов`;
+  document.getElementById('rCorrect').textContent = score;
+  document.getElementById('rWrong').textContent = total - score;
+  const em = Math.floor(elapsed / 60);
+  const es = elapsed % 60;
+  document.getElementById('rTime').textContent = `${em}:${String(es).padStart(2,'0')}`;
+
+  let emoji, title, gradeClass, gradeText;
+  if (pct >= 90) { emoji='🏆'; title='Отлично!'; gradeClass='grade-5'; gradeText='Оценка: 5'; }
+  else if (pct >= 75) { emoji='🎯'; title='Хорошо!'; gradeClass='grade-4'; gradeText='Оценка: 4'; }
+  else if (pct >= 60) { emoji='📘'; title='Удовлетворительно'; gradeClass='grade-3'; gradeText='Оценка: 3'; }
+  else { emoji='📖'; title='Нужно повторить'; gradeClass='grade-2'; gradeText='Оценка: 2'; }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultTitle').textContent = title;
+  const gb = document.getElementById('gradeBadge');
+  gb.className = 'grade-badge ' + gradeClass;
+  gb.textContent = gradeText;
+}
+
+function showReview() {
+  const body = document.getElementById('reviewBody');
+  body.innerHTML = '';
+
+  const wrong = userAnswers.filter(a => a && !a.isCorrect);
+  if (wrong.length === 0) {
+    body.innerHTML = '<div style="text-align:center;padding:40px;color:var(--green);font-size:18px;">🎉 Все ответы верные!</div>';
+  } else {
+    wrong.forEach((a) => {
+      const div = document.createElement('div');
+      div.className = 'review-item fail';
+      div.innerHTML = `
+        <span class="review-badge fail">✗ Ошибка</span>
+        <div class="review-q">📌 ${a.question}</div>
+        <div class="review-your">Ваш ответ: ${a.chosen}</div>
+        <div class="review-correct">✓ Правильно: ${a.correct}</div>
+      `;
+      body.appendChild(div);
+    });
+  }
+
+  showScreen('reviewScreen');
+}
+
+function goResult() { showScreen('resultScreen'); }
+function goStart() { clearInterval(timerInterval); showScreen('startScreen'); }
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// Проверка базы вопросов при загрузке
+console.log(`База вопросов загружена: ${ALL_QUESTIONS.length} вопросов`);
+if (ALL_QUESTIONS.length !== 188) {
+  console.warn(`Ожидается 188 вопросов, загружено ${ALL_QUESTIONS.length}`);
+}
+</script>
+</body>
+</html>
